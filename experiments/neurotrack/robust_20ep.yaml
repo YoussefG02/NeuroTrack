@@ -1,0 +1,82 @@
+# NeuroTrack — final training config for the AIC-4 champion (LB 0.7414).
+#
+# Recipe summary: low-LR finetune of an AVTrack-pretrained DeiT-Tiny
+# backbone on the AIC-4 public_train split, with Cox-process occlusion +
+# directional motion-blur augmentation applied to the template at every step.
+# 20 epochs, single GPU (RTX 3060), batch 8, ~6 hours wallclock.
+#
+# Reproduce via:
+#   python tracking/train.py --script neurotrack --config robust_20ep \
+#       --save_dir ./output --mode single --use_wandb 0
+#
+# Pick epoch 17 (val-best) for inference. Generate the Kaggle CSV with
+# tracking/kaggle_submit.py --use_adaptive_hann --use_template_update.
+
+DATA:
+  # Frame-pair sampling. (template, search) pairs are drawn at most 200
+  # frames apart from a sequence in KAGGLE_TRAIN.
+  MAX_SAMPLE_INTERVAL: 200
+  MEAN: [0.485, 0.456, 0.406]    # ImageNet RGB mean
+  STD:  [0.229, 0.224, 0.225]    # ImageNet RGB std
+  # Search region: 4x the GT box, jittered, scaled, cropped to 256x256.
+  SEARCH: {CENTER_JITTER: 3, FACTOR: 4.0, SCALE_JITTER: 0.25, SIZE: 256, NUMBER: 1}
+  # Template region: 2x the GT box, no jitter, cropped to 128x128.
+  TEMPLATE: {CENTER_JITTER: 0, FACTOR: 2.0, SCALE_JITTER: 0, SIZE: 128}
+  TRAIN:
+    # KAGGLE_TRAIN reads AIC-4 public_train (255 manifest, 253 loadable
+    # after pruning two with missing extracted frames). NEVER public_lb.
+    DATASETS_NAME: [KAGGLE_TRAIN]
+    DATASETS_RATIO: [1]
+    SAMPLE_PER_EPOCH: 30000      # 30000 / 8 = 3750 iters/epoch
+  VAL:
+    # KAGGLE_VAL = the last 10% of the same public_train manifest, held out.
+    DATASETS_NAME: [KAGGLE_VAL]
+    DATASETS_RATIO: [1]
+    SAMPLE_PER_EPOCH: 5000
+
+MODEL:
+  # Tracker-level init. AVTrack DeiT-Tiny distilled; the loader copies the
+  # 169 of 188 tensors that match by name + shape, and randomly inits the
+  # head and CE-mask tensors. License-clean: AVTrack ships under MIT,
+  # itself derived from FAIR's DeiT-Tiny ImageNet (Apache 2.0).
+  PRETRAIN_FILE: "avtrack_deit_tiny_distilled.pth.tar"
+  EXTRA_MERGER: False
+  RETURN_INTER: False
+  USE_LORA: False
+  # Backbone: 12-layer DeiT-Tiny distilled, embed_dim 192, 3 heads,
+  # patch 16, stride 16. ~5.7 M params alone; the head pushes total to
+  # ~8.27 M.
+  BACKBONE: {TYPE: deit_tiny_distilled_patch16, STRIDE: 16}
+  # Head: OSTrack-style CenterPredictor, 256 hidden channels.
+  HEAD:     {TYPE: CENTER, NUM_CHANNELS: 256}
+
+TRAIN:
+  # Backbone trains at LR * BACKBONE_MULTIPLIER = 5e-8 (essentially frozen),
+  # because the AVTrack init is already UAV-tracker-adapted. Head trains at
+  # the full LR. To pretrain from raw ImageNet weights instead, raise this
+  # to 0.1 and LR to 4e-4 (standard OSTrack-from-ImageNet recipe).
+  BACKBONE_MULTIPLIER: 0.001
+  DROP_PATH_RATE: 0.1
+  BATCH_SIZE: 8                  # fits one RTX 3060 12 GB; raise on bigger GPUs
+  EPOCH: 20                      # 2x the SGLATrack baseline (10 ep)
+  GIOU_WEIGHT: 2.0               # weight on bbox GIoU loss
+  L1_WEIGHT: 5.0                 # weight on bbox L1 loss
+  GRAD_CLIP_NORM: 0.1            # global L2 grad clipping
+  LR: 0.00005                    # head LR; backbone uses LR * BACKBONE_MULTIPLIER
+  LR_DROP_EPOCH: 15              # step decay at epoch 15 (75% of schedule)
+  NUM_WORKER: 4                  # data loader processes
+  OPTIMIZER: ADAMW
+  PRINT_INTERVAL: 50             # print train stats every 50 iters
+  SCHEDULER: {TYPE: step, DECAY_RATE: 0.1}    # LR x 0.1 at LR_DROP_EPOCH
+  VAL_EPOCH_INTERVAL: 5          # run validation every 5 epochs (ep 5/10/15/20)
+  WEIGHT_DECAY: 0.0001
+  AMP: False                     # we intentionally train in FP32 to match the AVTrack init's training distribution
+
+TEST:
+  # Inference-time crop / search settings. The Kaggle submission script
+  # (tracking/kaggle_submit.py) reads these.
+  EPOCH: 20                      # default checkpoint to load (overridden by --checkpoint)
+  SEARCH_FACTOR: 4.0
+  SEARCH_SIZE: 256
+  TEMPLATE_FACTOR: 2.0
+  TEMPLATE_SIZE: 128

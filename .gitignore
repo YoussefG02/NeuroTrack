@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*.tmp
+
+# Build artifacts
+*.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Build outputs we don't ship
+deploy/*.engine
+deploy/calibration_cache.bin
+output/checkpoints/train/neurotrack/robust_20ep/*.pth.tar.tmp
+
+# Local working files
+*.zip
+.env
