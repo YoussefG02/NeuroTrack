@@ -1,6 +1,14 @@
-# NeuroTrack: Deployment Instructions for Jetson Orin Nano (Round 2/3)
+# NeuroTrack: Efficient Aerial Single-Object Tracker
 
-This document explains how to deploy NeuroTrack on the on-board NVIDIA Jetson
+> ICMTC AIC-4 submission. Public Kaggle leaderboard score: **0.7414**.
+> DeiT-Tiny backbone + CenterPredictor head, 8.27 M params, 19.65 ms latency
+> on RTX 3060 (well under the 30 ms budget). Methodology: Cox-process
+> occlusion masks + directional motion-blur augmentation, license-clean
+> pretraining chain. Full technical writeup in `report/report.pdf`.
+
+## Deployment to Jetson Orin Nano (Round 2/3)
+
+This README covers deploying NeuroTrack on the on-board NVIDIA Jetson
 hardware. The organizers clarified that Phase 1 efficiency measurements run on
 hardware "similar in performance to a 4 GB Jetson Orin Nano" (Ampere
 architecture), and we assume Round 2/3 will target the same class. Submissions
@@ -37,7 +45,7 @@ NeuroTrack_submission/
 ```
 
 Note: the AVTrack DeiT-Tiny init weights (`avtrack_deit_tiny_distilled.pth.tar`)
-are **not** bundled — the trained checkpoint at
+are **not** bundled. The trained checkpoint at
 `output/checkpoints/train/neurotrack/robust_20ep/NeuroTrack_ep0017.pth.tar`
 already contains everything inference needs. The init weights are only
 required to retrain from scratch; if you need them, they are MIT-licensed and
