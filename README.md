@@ -274,6 +274,6 @@ ablations (Section 4.3 of the report). For an exact reproduction of the
 "close-enough" reproduction (within noise), the bundled Docker container
 or any modern CUDA-capable PyTorch is sufficient.
 
-## Contact
+## Further reading
 
 See `report/report.pdf` for the full technical writeup.
