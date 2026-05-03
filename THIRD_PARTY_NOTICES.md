@@ -61,14 +61,14 @@ NeuroTrack builds on several open-source components, each under its own permissi
 
 ---
 
-## 3. AVTrack (CVPR 2024)
+## 3. AVTrack (ICML 2024)
 
 **Project:** https://github.com/wuyou3474/AVTrack
 **License:** MIT License
 **Copyright:** Copyright (c) 2024 You Wu
 **Citation:**
-> Wu, Y., Liu, Y., Tian, X., et al. "Learning Adaptive and View-Invariant
-> Vision Transformer for Real-Time UAV Tracking." CVPR 2024.
+> Li, Y., Liu, M., Wu, Y., Wang, X., Yang, X., Li, S. "Learning Adaptive and
+> View-Invariant Vision Transformer for Real-Time UAV Tracking." in ICML, 2024.
 
 **How used:** We initialise from AVTrack-MD's released
 `avtrack_deit_tiny_distilled.pth.tar`, which is a **6-layer half-depth

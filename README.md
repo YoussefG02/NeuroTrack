@@ -6,6 +6,56 @@
 > occlusion masks + directional motion-blur augmentation, license-clean
 > pretraining chain. Full technical writeup in `report/report.pdf`.
 
+## Reproducing the public LB 0.7414 result
+
+**1. Direct download link for the trained model checkpoint (32 MB):**
+
+[`NeuroTrack_ep0017.pth.tar`](https://github.com/YoussefG02/NeuroTrack/raw/main/output/checkpoints/train/neurotrack/robust_20ep/NeuroTrack_ep0017.pth.tar)
+
+The same file is also tracked at that path inside the repo, so a clean
+`git clone` already includes it.
+
+**2. Inference command** (this is exactly the command that produced the
+bundled `submissions/submission_ep17_hann_template.csv`, public LB 0.7414):
+
+```bash
+python tracking/kaggle_submit.py \
+    --cfg experiments/neurotrack/robust_20ep.yaml \
+    --checkpoint output/checkpoints/train/neurotrack/robust_20ep/NeuroTrack_ep0017.pth.tar \
+    --kaggle_root /path/to/kaggle_data \
+    --out submission.csv \
+    --use_adaptive_hann --use_template_update
+```
+
+`/path/to/kaggle_data` points to the unpacked `mtc-aic-4-phase-i` data
+directory containing `metadata/contestant_manifest.json` and the
+per-sequence `<dataset>/<seq_name>/` subdirectories.
+
+**3. Training command** (full reproduction from scratch):
+
+Prerequisites:
+
+- Drop the AVTrack DeiT-Tiny init weights at
+  `pretrained_models/avtrack_deit_tiny_distilled.pth.tar`. They are
+  MIT-licensed and ~120 MB, but not bundled in this repo (size and
+  redistribution policy). See `THIRD_PARTY_NOTICES.md` Section 3 for the
+  upstream source.
+- Edit `lib/train/admin/local.py` so `kaggle_train_dir` points at your
+  local copy of the AIC-4 `public_train` data directory.
+
+Then:
+
+```bash
+python tracking/train.py \
+    --script neurotrack --config robust_20ep \
+    --save_dir ./output --mode single --use_wandb 0
+```
+
+About 6 hours on a single RTX 3060 (12 GB), 20 epochs. Pick epoch 17
+(val-best) for inference. See `lib/train/train_script_neurotrack.py` for the
+full pipeline docstring and `experiments/neurotrack/robust_20ep.yaml` for
+every training-time parameter (annotated).
+
 ## Deployment to Jetson Orin Nano (Round 2/3)
 
 This README covers deploying NeuroTrack on the on-board NVIDIA Jetson
