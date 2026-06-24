@@ -1,8 +1,11 @@
 # --- Competition data: NEVER commit (Rules 2.4 Data Security) ---
-kaggle_data/
-data/
+# Directory patterns are anchored to the repo root with a leading slash so they
+# do NOT match code directories like lib/train/data/ (git matches an unanchored
+# "data/" at any depth, which previously dropped the inference data module).
+/kaggle_data/
+/data/
+/img/
 *.mp4
-**/img/
 annotation*.txt
 groundtruth*.txt
 
