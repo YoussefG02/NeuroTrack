@@ -1,0 +1,17 @@
+# Keep the image lean and avoid shipping non-submission files.
+.git
+__pycache__
+**/__pycache__
+*.pyc
+# Backup checkpoints (only model.pth ships)
+checkpoints/model_*_backup.pth
+checkpoints/*.pth.tar
+# Local validation artifacts
+local_test.json
+local_*.csv
+predictions*.csv
+*_preds*.csv
+# Competition data must never enter the image
+kaggle_data/
+data/
+*.mp4

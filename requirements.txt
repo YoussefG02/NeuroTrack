@@ -1,0 +1,19 @@
+# NeuroTrack Phase 2 - exact pinned dependencies.
+#
+# torch==2.1.0 and torchvision==0.16.0 are provided by the Docker base image
+# (pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime). If you install WITHOUT that
+# base image, install them first from the CUDA 11.8 wheel index:
+#   pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu118
+#
+# The remaining runtime dependencies (the only imports the inference path makes
+# beyond torch/torchvision) are pinned below. numpy is held < 2 for ABI
+# compatibility with torch 2.1.0.
+numpy==1.26.4
+opencv-python-headless==4.9.0.80
+Pillow==10.2.0
+timm==0.9.7
+PyYAML==6.0.1
+easydict==1.13
+gdown==5.1.0
+# pandas is imported by the organizer's check_submission.py (the 4th eval command)
+pandas==2.1.4

@@ -1,32 +1,27 @@
-# Python
+# --- Competition data: NEVER commit (Rules 2.4 Data Security) ---
+kaggle_data/
+data/
+*.mp4
+**/img/
+annotation*.txt
+groundtruth*.txt
+
+# --- Local validation artifacts (reference competition seq names/paths) ---
+# NOTE: keep test.json + sample_submission.csv (organizer's unmodified samples).
+local_test.json
+local_*.csv
+predictions*.csv
+*_preds*.csv
+
+# --- Model checkpoints: commit model.pth (no-internet-safe), exclude backups ---
+checkpoints/*.pth
+checkpoints/*.pth.tar
+!checkpoints/model.pth
+
+# --- Python / build noise ---
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-*.so
-
-# Editor / OS
-.DS_Store
-.idea/
-.vscode/
-*.swp
-*.swo
-*.tmp
-
-# Build artifacts
+*.egg-info/
+.ipynb_checkpoints/
 *.log
-*.aux
-*.out
-*.toc
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-
-# Build outputs we don't ship
-deploy/*.engine
-deploy/calibration_cache.bin
-output/checkpoints/train/neurotrack/robust_20ep/*.pth.tar.tmp
-
-# Local working files
-*.zip
-.env

@@ -2,9 +2,15 @@ import os
 from collections import OrderedDict
 try:
     from torch.utils.tensorboard import SummaryWriter
-except:
-    print('WARNING: You are using tensorboardX instead sis you have a too old pytorch version.')
-    from tensorboardX import SummaryWriter
+except Exception:
+    try:
+        from tensorboardX import SummaryWriter
+    except Exception:
+        # Inference-only image ships neither tensorboard nor tensorboardX. The
+        # writer is used only during training, so a None placeholder keeps this
+        # module importable (the inference path imports it transitively but
+        # never instantiates TensorboardWriter).
+        SummaryWriter = None
 
 
 class TensorboardWriter:

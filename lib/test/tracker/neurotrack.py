@@ -32,14 +32,18 @@ class neurotrack(BaseTracker):
             strict=True
         )
         self.cfg = params.cfg
-        self.network = network.cuda()
+        # Device-aware: GPU if present, else CPU (the eval environment is not
+        # guaranteed to have CUDA, e.g. a non-Jetson box). A hardcoded .cuda()
+        # would crash load_model and DQ the run on a CPU-only host.
+        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.network = network.to(self.device)
         self.network.eval()
         self.preprocessor = Preprocessor()
         self.state = None
 
         self.feat_sz = self.cfg.TEST.SEARCH_SIZE // self.cfg.MODEL.BACKBONE.STRIDE
         # Base Hann window for motion constraint
-        self.output_window = hann2d(torch.tensor([self.feat_sz, self.feat_sz]).long(), centered=True).cuda()
+        self.output_window = hann2d(torch.tensor([self.feat_sz, self.feat_sz]).long(), centered=True).to(self.device)
 
         # Debug settings
         self.debug = params.debug
