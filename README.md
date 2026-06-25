@@ -66,7 +66,7 @@ NeuroTrack_phase2/
 └── experiments/            # config files
 ```
 
-## How to run
+## Inference (verification commands)
 
 The exact evaluation flow:
 
@@ -88,11 +88,34 @@ docker run --rm --gpus all neurotrack-phase2
 The image uses a standard CUDA PyTorch base (`pytorch/pytorch:2.1.0-cuda11.8-
 cudnn8-runtime`). It runs on CPU as well if no GPU is available.
 
-## Checkpoint
+## Training (reproduction commands)
 
-The trained model ships committed at `checkpoints/model.pth` (33 MB). `download.py`
-confirms it is present and performs no network access, so the pipeline never
-depends on internet connectivity at evaluation time.
+The model is reproducible from the AIC-4 `public_train` split only. Install the
+dependencies, place AVTrack-MD's `avtrack_deit_tiny_distilled.pth.tar` (MIT) in
+`pretrained_models/`, point the data root at the data via the
+`NEUROTRACK_DATA_ROOT` environment variable (or edit
+`lib/train/admin/local.py`), then run:
+
+```bash
+python tracking/train.py --script neurotrack --config robust_tiny3 \
+    --save_dir ./output --mode single --use_wandb 0
+```
+
+This trains 30 epochs (about 5 to 6 hours on an RTX 3060). Use epoch 30; strip
+the optimizer state, keeping only the `net` entry, to produce the 33 MB
+`checkpoints/model.pth`. Full details and the license chain are in `TRAINING.md`
+and `THIRD_PARTY_NOTICES.md`.
+
+## Model checkpoint (direct download)
+
+The trained checkpoint is **committed in this repository** at
+`checkpoints/model.pth` (33 MB), so a clone already contains it and `download.py`
+performs no network access (the pipeline runs with no internet).
+
+Direct download link (repository collaborators):
+`https://github.com/YoussefG02/NeuroTrack/raw/main/checkpoints/model.pth`
+
+`download.py` verifies the checkpoint is present before inference.
 
 ## Predictor interface
 
