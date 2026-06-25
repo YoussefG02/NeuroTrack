@@ -41,10 +41,10 @@ from download import download_checkpoint
 # Training/inference config (shipped under experiments/). Relative to HERE.
 CFG_PATH = os.path.join(HERE, "experiments", "neurotrack", "robust_20ep.yaml")
 
-# Google Drive file id for the trained checkpoint. download.py writes it to
-# checkpoints/model.pth. REPLACE "YOUR_FILE_ID" with the real id before the
-# final submission (see README).
-CHECKPOINT_FILE_ID = "YOUR_FILE_ID"
+# Google Drive file id for the trained checkpoint, used by download.py only as a
+# fallback: the checkpoint is committed at checkpoints/model.pth, so no download
+# happens at evaluation time (the file already exists). See README.
+CHECKPOINT_FILE_ID = "1wSQ58aNt5zncRxHq1PZAZ6nHFwwkoOUF"
 
 # Champion post-processing configuration (the 0.7414 setup).
 POSTPROC = {

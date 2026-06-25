@@ -15,7 +15,7 @@ final submission.
 import os
 
 # Google Drive file id for the trained checkpoint. REPLACE before submission.
-DEFAULT_FILE_ID = "YOUR_FILE_ID"
+DEFAULT_FILE_ID = "1wSQ58aNt5zncRxHq1PZAZ6nHFwwkoOUF"
 
 
 def download_checkpoint(file_id=DEFAULT_FILE_ID, checkpoint_dir="./checkpoints"):

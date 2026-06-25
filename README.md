@@ -112,10 +112,13 @@ The trained checkpoint is **committed in this repository** at
 `checkpoints/model.pth` (33 MB), so a clone already contains it and `download.py`
 performs no network access (the pipeline runs with no internet).
 
-Direct download link (repository collaborators):
-`https://github.com/YoussefG02/NeuroTrack/raw/main/checkpoints/model.pth`
+Direct download links for the checkpoint:
 
-`download.py` verifies the checkpoint is present before inference.
+- Google Drive (direct download): https://drive.usercontent.google.com/download?id=1wSQ58aNt5zncRxHq1PZAZ6nHFwwkoOUF&export=download&confirm=t
+- GitHub (repository collaborators): https://github.com/YoussefG02/NeuroTrack/raw/main/checkpoints/model.pth
+
+`download.py` verifies the committed checkpoint is present and, if it were ever
+missing, fetches it from the Google Drive link above.
 
 ## Predictor interface
 
