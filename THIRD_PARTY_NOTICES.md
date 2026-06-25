@@ -99,11 +99,27 @@ We do not vendor any timm code into NeuroTrack.
 
 ---
 
-## 5. PyTorch, OpenCV, NumPy, and other standard dependencies
+## 5. Standard runtime dependencies
 
-We import PyTorch (BSD-3-Clause), OpenCV (Apache 2.0), NumPy (BSD-3-Clause),
-and other standard Python scientific-computing libraries without
-redistributing them. Each project hosts its own license text.
+We import the following standard Python libraries at runtime without
+redistributing them; each project hosts its own license text:
+
+- PyTorch (BSD-3-Clause), torchvision (BSD-3-Clause)
+- NumPy (BSD-3-Clause)
+- OpenCV / opencv-python-headless (Apache-2.0)
+- Pillow (HPND, MIT-style)
+- PyYAML (MIT)
+- gdown (MIT)
+- pandas (BSD-3-Clause)
+
+**easydict (LGPL-3.0).** We import `easydict.EasyDict` for attribute-style
+access to the config object (`lib/config/neurotrack/config.py`). easydict is
+licensed under the LGPL-3.0 (weak copyleft). We use it **unmodified as a dynamic
+library import**, which the LGPL explicitly permits from software under any
+license; the dependency is independently installable and can be replaced or
+relinked without affecting NeuroTrack's own MIT-licensed code. The LGPL does not
+restrict commercial use of software that merely imports the library. Project:
+https://github.com/makinacorpus/easydict
 
 ---
 
@@ -124,6 +140,7 @@ The NeuroTrack team wrote the following from scratch, with no third-party inheri
   (`lib/test/tracker/neurotrack.py`).
 - Kaggle MTC-AIC4 training dataset class
   (`lib/train/dataset/kaggle_train.py`).
-- All configuration, training-recipe, and submission tooling
-  (`experiments/neurotrack/robust_20ep.yaml`, `tracking/kaggle_submit.py`,
-  `tracking/live_demo.py`, `deploy/*`).
+- The configuration and training-recipe tooling shipped here
+  (`experiments/neurotrack/robust_20ep.yaml`,
+  `experiments/neurotrack/robust_tiny3.yaml`, `tracking/train.py`) and the
+  Phase 2 inference entry point (`predictor.py`).
